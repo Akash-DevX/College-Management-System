@@ -57,7 +57,11 @@ app.use((req, res) => {
   });
 });
 
-
-
+// Start server for Render / local (Vercel uses exported app)
+if (require.main === module) {
+  app.listen(port, "0.0.0.0", () => {
+    console.log(`Server running on port ${port}`);
+  });
+}
 // Export Express app for Vercel
 module.exports = app;
