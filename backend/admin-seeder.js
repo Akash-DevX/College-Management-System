@@ -1,3 +1,4 @@
+
 const adminDetails = require("./models/details/admin-details.model");
 const connectToMongo = require("./Database/db");
 const mongoose = require("mongoose");
@@ -6,8 +7,16 @@ const seedData = async () => {
   try {
     await connectToMongo();
 
-    const password = "admin123";
     const employeeId = 123456;
+
+    const existingAdmin = await adminDetails.findOne({
+      employeeId: employeeId,
+    });
+
+    if (existingAdmin) {
+      console.log("Admin already exists. No changes made.");
+      return;
+    }
 
     const adminDetail = {
       employeeId: employeeId,
@@ -35,23 +44,23 @@ const seedData = async () => {
         phone: "9876543210",
       },
       bloodGroup: "O+",
-      password: password,
+      password: "admin123",
     };
 
     await adminDetails.create(adminDetail);
 
-    console.log("\n=== Admin Credentials ===");
+    console.log("Admin created successfully!");
     console.log("Employee ID:", employeeId);
-    console.log("Password:", password);
-    console.log("Email:", adminDetail.email);
-    console.log("=======================\n");
-    console.log("Seeding completed successfully!");
+    console.log("Password: admin123");
+    console.log("Email: admin@gmail.com");
+
   } catch (error) {
-    console.error("Error while seeding:", error);
+    console.error("Seeding failed:", error);
+    process.exitCode = 1;
   } finally {
     await mongoose.connection.close();
-    process.exit();
   }
 };
 
 seedData();
+
